@@ -2,14 +2,14 @@
   description = "Auggie CLI Client by Augment Code";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
+  outputs = { self, nixpkgs, flake-utils, ... }:
     flake-utils.lib.eachDefaultSystem (system:
       let
-        pkgs = import nixpkgs { inherit system; };
+        pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
         lib = pkgs.lib;
         pname = "auggie";
         version = "0.24.0";
@@ -44,7 +44,7 @@
           meta = {
             description = "Auggie CLI Client by Augment Code";
             homepage = "https://augmentcode.com";
-            mainProgram = "auggie";
+            mainProgram = pname;
             platforms = lib.platforms.linux ++ lib.platforms.darwin;
             license = lib.licenses.unfree;
           };
@@ -55,6 +55,10 @@
 
         apps.default = flake-utils.lib.mkApp {
           drv = auggie;
+        };
+
+        checks.default = pkgs.testers.testVersion {
+          package = auggie;
         };
 
         devShells.default = pkgs.mkShell {
